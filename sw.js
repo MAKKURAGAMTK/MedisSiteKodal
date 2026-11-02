@@ -1,6 +1,6 @@
 // Service Worker - MCU Kolonodale
 // Naikkan versi ini setiap kali index.html diubah agar cache ter-update
-const CACHE_NAME = 'medis-v2';
+const CACHE_NAME = 'medis-v3';
 const APP_SHELL = [
   './',
   './index.html',
