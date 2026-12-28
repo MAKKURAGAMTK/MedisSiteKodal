@@ -200,6 +200,15 @@
   .wa-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
   #installBtn{display:none;margin:10px auto 0;padding:7px 16px;border:1px solid #fff;background:transparent;color:#fff;border-radius:20px;font-size:.8rem;font-weight:600;cursor:pointer;}
   #iosHint{display:none;margin:8px 12px 0;padding:8px 10px;background:rgba(255,255,255,.15);border-radius:8px;font-size:.75rem;}
+  .menu-card{display:flex;align-items:center;gap:16px;width:100%;margin-bottom:14px;padding:22px 20px;background:var(--card);
+    border:2px solid var(--primary);border-top-width:6px;border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);}
+  .menu-card:focus-visible{outline:3px solid var(--primary-dark);outline-offset:3px;}
+  .menu-ico{flex:none;width:60px;height:60px;border-radius:50%;background:#e6f2f0;display:flex;align-items:center;justify-content:center;}
+  .menu-ico svg{width:30px;height:30px;fill:none;stroke:var(--primary);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .menu-txt{flex:1;}
+  .menu-txt b{display:block;font-size:1.05rem;}
+  .menu-txt small{display:block;margin-top:3px;color:var(--muted);}
+  .menu-go{color:var(--primary);font-size:1.5rem;}
 </style>
 </head>
 <body>
@@ -214,7 +223,18 @@
 <div class="wrap">
 
   <!-- ============ PAGE: INPUT ============ -->
-  <div id="pageInput" class="page active">
+  <div id="pageHome" class="page active">
+    <button type="button" class="menu-card" onclick="showPage('input')">
+      <span class="menu-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M12 9v6M9 12h6"/></svg></span>
+      <span class="menu-txt"><b>MEDICAL CHECK UP (MCU)</b><small>Karyawan baru dan balik cuti</small></span><span class="menu-go">›</span>
+    </button>
+    <button type="button" class="menu-card" onclick="showPage('harian')">
+      <span class="menu-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+      <span class="menu-txt"><b>CEK STATUS KARYAWAN</b><small>Catat status karyawan (petugas medis)</small></span><span class="menu-go">›</span>
+    </button>
+  </div>
+
+  <div id="pageInput" class="page">
 
     <div id="msgBox" class="msg"></div>
 
@@ -345,11 +365,16 @@
     </div>
   </div>
 
+  <!-- ============ PAGE: MEDIS HARIAN ============ -->
+  <div id="pageHarian" class="page">
+    <iframe id="harianFrame" title="Rekap Medis Harian" style="width:100%;border:0;display:block;"></iframe>
+  </div>
+
 </div>
 
 <div class="bottom-nav">
-  <button type="button" id="navInput" class="active" onclick="showPage('input')">
-    <span class="ico">📝</span><span>Input</span>
+  <button type="button" id="navHome" class="active" onclick="showPage('home')">
+    <div class="ico">🏠</div>Beranda
   </button>
   <button type="button" id="navRekap" onclick="showPage('rekap')">
     <span class="ico">📊</span><span>Rekap</span>
@@ -381,10 +406,30 @@ function setJenis(j){
   document.getElementById('btnCuti').classList.toggle('active', j==='cuti');
 }
 
+// Medis Harian dimuat di bingkai sendiri supaya kodenya tidak bentrok dengan MCU
+const HARIAN_HTML = "<!DOCTYPE html>\n<html lang=\"id\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Rekap Medis Harian<\/title>\n<style>\n:root{--p:#0f766e;--bg:#f1f5f4;--b:#dfe7e5;--t:#1f2937;--m:#6b7280}\n*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t);font-size:14px}\nheader{background:var(--p);color:#fff;padding:14px;text-align:center;font-weight:700}\n.w{max-width:1200px;margin:auto;padding:12px}\n.c{background:#fff;border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px}\nh2{font-size:15px;margin:0 0 10px;color:var(--p)}\ninput,select,textarea{width:100%;padding:8px;border:1px solid var(--b);border-radius:6px;font:inherit;background:#fff}\nlabel{display:block;font-size:12px;color:var(--m);margin-bottom:8px}\nbutton{padding:9px 14px;border:1px solid var(--p);border-radius:6px;background:var(--p);color:#fff;font:inherit;cursor:pointer}\nbutton.o{background:#fff;color:var(--p)}button:disabled{opacity:.5}\nnav{display:flex;gap:6px;margin-bottom:12px}nav button{flex:1}\n.g{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}\n.k .c{margin:0;text-align:center}.k b{display:block;font-size:24px;color:var(--p)}\n.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}\nth,td{border:1px solid var(--b);padding:6px;text-align:left;vertical-align:top}th{background:var(--bg)}\nsmall{color:var(--m)}.bar{display:flex;gap:8px;align-items:center;margin:4px 0}.bar span{width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}\n.bar i{height:12px;background:var(--p);border-radius:3px}\n#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9}\n[hidden]{display:none!important}\n@media(max-width:600px){.g{grid-template-columns:1fr}.k{grid-template-columns:1fr 1fr}}\n@media print{header,nav,.np{display:none!important}body{background:#fff}@page{size:A4 landscape;margin:8mm}.c{border:0;padding:0}}\n#tbl th,#tbl td{text-align:center;vertical-align:middle}\n<\/style><\/head><body>\n<div class=\"w\">\n<div id=\"login\" hidden class=\"c\" style=\"max-width:320px;margin:30px auto\">\n  <label>PIN Petugas Medis<input id=\"pin\" type=\"password\"><\/label><button id=\"masuk\">Masuk<\/button>\n<\/div>\n<div id=\"app\">\n<nav><button data-p=\"input\">Input<\/button><button class=\"o\" data-p=\"rekap\">Rekap<\/button><button class=\"o\" data-p=\"dash\">Dashboard<\/button><button class=\"o\" data-p=\"riw\">Riwayat<\/button><\/nav>\n\n<section id=\"input\">\n<form id=\"f\" class=\"c\"><h2>Catat Status Karyawan<\/h2><div class=\"g\">\n<label>Nama *<input name=\"nama\" list=\"dl\" required autocomplete=\"off\"><\/label><datalist id=\"dl\"><\/datalist>\n<label>Divisi/Jabatan<input name=\"divisi\"><\/label>\n<label>Status *<select name=\"status\" required><\/select><\/label>\n<label>Tanggal *<input name=\"mulai\" type=\"date\" required><\/label>\n<label id=\"ls\">Tanggal selesai (kosong = masih berjalan)<input name=\"selesai\" type=\"date\"><\/label>\n<label id=\"lt\">Tujuan berobat/rujukan<input name=\"tujuan\" list=\"faskes\"><\/label>\n<label>Keluhan utama<input name=\"keluhan\"><\/label>\n<label>Diagnosis<input name=\"diagnosis\"><\/label>\n<label>Klasifikasi<select name=\"klasifikasi\"><option value=\"\">-<\/option><option>Penyakit Biasa<\/option><option>PAK<\/option><option>PAHK<\/option><\/select><\/label>\n<label>Obat, dosis, jumlah<input name=\"obat\"><\/label>\n<label>Petugas medis<input name=\"petugas\"><\/label>\n<label>Catatan<input name=\"catatan\"><\/label>\n<\/div><button id=\"simpan\">Simpan<\/button><\/form>\n<datalist id=\"faskes\"><option>Puskesmas Kolonodale<option>RSUD Kolonodale<option>Klinik Medica<\/datalist>\n<div class=\"c\"><h2>Status masih berjalan<\/h2><div class=\"sc\" id=\"aktif\"><small>Memuat data...<\/small><\/div><\/div>\n<\/section>\n\n<section id=\"rekap\" hidden><div class=\"c\">\n<div class=\"g np\"><label>Bulan<input id=\"bln\" type=\"month\"><\/label><label>&nbsp;<br><button onclick=\"print()\">Cetak / PDF<\/button><\/label><\/div>\n<h2 id=\"judul\"><\/h2><div class=\"sc\" id=\"tbl\"><\/div>\n<small>Total = Pemeriksaan + Observasi + Out Site + Stay Site + Rujukan. Sakit = Total dikurangi yang tetap masuk kerja dan periksa tanpa obat. Angka per hari, jadi jangan dijumlahkan sebagai jumlah kasus sebulan.<\/small>\n<\/div><\/section>\n\n<section id=\"dash\" hidden><div class=\"k\" id=\"kpi\"><\/div>\n<div class=\"c\"><h2>Kunjungan ke medis per bulan<\/h2><div id=\"gbln\"><\/div><\/div>\n<div class=\"c\"><h2>10 keluhan terbanyak (bulan dipilih di Rekap)<\/h2><div id=\"gkel\"><\/div><\/div><\/section>\n\n<section id=\"riw\" hidden><div class=\"c\"><h2>Riwayat per karyawan<\/h2><input id=\"cari\" list=\"dl\" placeholder=\"Ketik nama\"><div class=\"sc\" id=\"hasil\"><\/div><\/div><\/section>\n<\/div><\/div><div id=\"msg\"><\/div>\n<script>\nconst S1=['Pemeriksaan','Ambil Obat - Masuk Kerja','Ambil Obat - Tidak Masuk'], SB=['Observasi','Out Site','Stay Site','Rujukan'];\nlet D, PIN='';\nconst $=s=>document.querySelector(s), f=$('#f');\nconst esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nfunction msg(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',4000);}\n// URL Web App Apps Script (sama dengan aplikasi MCU)\nconst API_URL='https://script.google.com/macros/s/AKfycbwRRVN_Xj5dHXd6UEpsufDInNg-jdAr15CHeIPtC38ETFIzOUgOnGmiHo3IQcbskHs/exec';\nasync function server(fn,args,ok,btn){\n  if(btn)btn.disabled=true;\n  try{\n    const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},\n      body:JSON.stringify({app:'harian',fn,pin:PIN,args})});\n    const j=await res.json();\n    if(j.status!=='ok')throw new Error(j.message||'Server belum diperbarui');\n    D=j.data;ok&&ok();render();\n  }catch(e){msg(e.message);}\n  finally{if(btn)btn.disabled=false;}\n}\nconst kini=new Date().toLocaleDateString('en-CA');f.mulai.value=kini;$('#bln').value=kini.slice(0,7);\nfunction muat(){$('#aktif').innerHTML='<small>Memuat data...<\/small>';server('muatData',[]).then(()=>{if(!D)$('#aktif').innerHTML='<button type=\"button\" onclick=\"muat()\">Gagal memuat, coba lagi<\/button>';});}\nmuat();\ndocument.querySelectorAll('nav button[data-p]').forEach(b=>b.onclick=()=>{\n  document.querySelectorAll('nav button[data-p]').forEach(x=>x.classList.toggle('o',x!==b));\n  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.p);\n});\nf.status.innerHTML='<option value=\"\">Pilih<\/option>'+[...S1,...SB].map(s=>`<option>${s}<\/option>`).join('');\nfunction toggle(){const b=SB.includes(f.status.value);$('#ls').hidden=!b;$('#lt').hidden=!['Out Site','Rujukan'].includes(f.status.value);}\nf.status.onchange=toggle;toggle();\nf.nama.onchange=()=>{const k=D&&D.karyawan.find(k=>k.nama.toLowerCase()===f.nama.value.trim().toLowerCase());if(k)f.divisi.value=k.divisi;};\nf.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f));\n  if(!SB.includes(o.status))o.selesai='';\n  server('simpan',[o],()=>{const t=f.mulai.value,p=f.petugas.value;f.reset();f.mulai.value=t;f.petugas.value=p;toggle();msg('Tersimpan');},$('#simpan'));};\nfunction tutup(id){const t=prompt('Hari terakhir status ini (yyyy-mm-dd). Orangnya masih dihitung pada tanggal ini.',D.hariIni);if(t)server('selesaikan',[id,t.trim()],()=>msg('Status ditutup'));}\n\n// Apakah catatan ini dihitung pada tanggal d\nconst kena=(r,d)=>SB.includes(r.status)?r.mulai<=d&&d<=(r.selesai||D.hariIni):r.mulai===d;\nfunction hari(d){\n  const a=D.log.filter(r=>kena(r,d)), by=s=>a.filter(r=>s.includes(r.status));\n  const periksa=by(S1), lain=by(SB);\n  return {a,periksa,masuk:by([S1[1]]),tidak:by([S1[2]]),obs:by([SB[0]]),out:by([SB[1]]),stay:by([SB[2]]),ruj:by([SB[3]]),\n    total:periksa.length+lain.length,sakit:by([S1[2]]).length+lain.length};\n}\nconst sel=a=>a.length?`<b>${a.length}<\/b><br><small style=\"display:inline-block;text-align:left\">${a.map((r,i)=>(i+1)+'. '+esc(r.nama)).join('<br>')}<\/small>`:'';\nfunction bars(el,pairs){const m=Math.max(1,...pairs.map(p=>p[1]));$(el).innerHTML=pairs.map(([n,v])=>`<div class=\"bar\"><span>${esc(n)}<\/span><i style=\"width:${v/m*55}%\"><\/i>${v}<\/div>`).join('')||'<small>Belum ada data<\/small>';}\nfunction tabel(rows,aksi){\n  if(!rows.length)return '<small>Tidak ada data<\/small>';\n  return '<table><tr><th>Mulai<\/th><th>Selesai<\/th><th>Nama<\/th><th>Status<\/th><th>Keluhan<\/th><th>Diagnosis<\/th><th>Obat<\/th><th>Tujuan<\/th><\/tr>'+\n  rows.map(r=>`<tr><td>${r.mulai}<\/td><td>${SB.includes(r.status)?(r.selesai||(aksi?`<button class=\"o\" onclick=\"tutup('${esc(r.id)}')\">Selesaikan<\/button>`:'berjalan')):'-'}<\/td>`+\n  ['nama','status','keluhan','diagnosis','obat','tujuan'].map(k=>`<td>${esc(r[k])}<\/td>`).join('')+'<\/tr>').join('')+'<\/table>';\n}\nfunction render(){\n  if(!D)return;\n  $('#dl').innerHTML=D.karyawan.map(k=>`<option value=\"${esc(k.nama)}\">`).join('');\n  $('#aktif').innerHTML=tabel(D.log.filter(r=>SB.includes(r.status)&&!r.selesai),true);\n  const b=$('#bln').value||D.hariIni.slice(0,7),[y,m]=b.split('-').map(Number),n=new Date(y,m,0).getDate();\n  $('#judul').textContent='Rekap '+new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});\n  let h='<table><tr><th>Tgl<\/th><th>Pemeriksaan<\/th><th>Ambil Obat (Masuk Kerja)<\/th><th>Ambil Obat (Tidak Masuk)<\/th><th>Observasi<\/th><th>Out Site<\/th><th>Stay Site<\/th><th>Rujukan / Berobat Out Site<\/th><th>Total<\/th><\/tr>';\n  for(let i=1;i<=n;i++){const d=b+'-'+String(i).padStart(2,'0');if(d>D.hariIni)break;const x=hari(d);\n    h+=`<tr><td>${i}<\/td><td>${x.periksa.length}<\/td>`+[x.masuk,x.tidak,x.obs,x.out,x.stay,x.ruj].map(a=>`<td>${sel(a)}<\/td>`).join('')+`<td><b>${x.total} kasus<\/b><br>(${x.sakit} sakit)<\/td><\/tr>`;}\n  $('#tbl').innerHTML=h+'<\/table>';\n  const t=hari(D.hariIni), orang=new Set(D.log.filter(r=>r.mulai.startsWith(b)).map(r=>r.nama.toLowerCase?r.nama.toLowerCase():r.nama));\n  $('#kpi').innerHTML=[['Karyawan terdaftar',D.karyawan.length],['Kunjungan hari ini',t.periksa.length],['Sakit hari ini',t.sakit],['Orang tercatat (bulan dipilih)',orang.size],\n    ['Rujukan aktif',t.ruj.length],['Observasi aktif',t.obs.length],['PAK (bulan dipilih)',D.log.filter(r=>r.mulai.startsWith(b)&&r.klasifikasi==='PAK').length],['PAHK (bulan dipilih)',D.log.filter(r=>r.mulai.startsWith(b)&&r.klasifikasi==='PAHK').length]]\n    .map(([l,v])=>`<div class=\"c\"><b>${v}<\/b>${l}<\/div>`).join('');\n  const hit=(arr)=>Object.entries(arr.reduce((o,k)=>(k&&(o[k]=(o[k]||0)+1),o),{}));\n  bars('#gbln',hit(D.log.filter(r=>S1.includes(r.status)).map(r=>r.mulai.slice(0,7))).sort().slice(-12));\n  bars('#gkel',hit(D.log.filter(r=>r.mulai.startsWith(b)).map(r=>String(r.keluhan).trim().toLowerCase())).sort((a,b)=>b[1]-a[1]).slice(0,10));\n  riwayat();\n}\nfunction riwayat(){const q=$('#cari').value.trim().toLowerCase();$('#hasil').innerHTML=q?tabel(D.log.filter(r=>String(r.nama).toLowerCase().includes(q)).reverse()):'';}\n$('#cari').oninput=riwayat;$('#bln').onchange=render;\n<\/script><\/body><\/html>\n";
+function aturTinggiHarian(){
+  const f = document.getElementById('harianFrame');
+  const nav = document.querySelector('.bottom-nav').offsetHeight;
+  f.style.height = Math.max(420, window.innerHeight - nav - f.getBoundingClientRect().top - 16) + 'px';
+}
+function bukaHarian(){
+  const f = document.getElementById('harianFrame');
+  if(!f.srcdoc) f.srcdoc = HARIAN_HTML;
+  aturTinggiHarian();
+}
+window.addEventListener('resize', () => {
+  if(document.getElementById('pageHarian').classList.contains('active')) aturTinggiHarian();
+});
+
 function showPage(p){
+  document.getElementById('pageHome').classList.toggle('active', p==='home');
+  document.getElementById('navHome').classList.toggle('active', p==='home');
+  window.scrollTo(0, 0);
+  document.getElementById('pageHarian').classList.toggle('active', p==='harian');
+  if(p === 'harian') requestAnimationFrame(bukaHarian);
   document.getElementById('pageInput').classList.toggle('active', p==='input');
   document.getElementById('pageRekap').classList.toggle('active', p==='rekap');
-  document.getElementById('navInput').classList.toggle('active', p==='input');
   document.getElementById('navRekap').classList.toggle('active', p==='rekap');
   if(p === 'rekap'){
     if(rekapCache[rekapJenis] !== null){

@@ -1,6 +1,6 @@
 // Service Worker - MCU Kolonodale
 // Naikkan versi ini setiap kali index.html diubah agar cache ter-update
-const CACHE_NAME = 'medis-v3';
+const CACHE_NAME = 'medis-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -38,8 +38,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+          // Halaman error (404/500) tidak boleh menimpa cache yang baik
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html'))
