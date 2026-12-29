@@ -18,7 +18,9 @@ nav{transition:width .15s}nav button{white-space:nowrap;padding:9px}nav i{displa
 #merek{display:flex;align-items:center;gap:10px;margin-bottom:44px;font-size:13px}#merek b{display:block;font-size:20px}#logo{width:56px;flex:none}body.mini #logo{width:40px}
 .btn[data-mcu],.btn[data-tab]{background:#fff;color:#0f766e;border:2px solid #0f766e}.btn[data-mcu].on,.btn[data-tab].on{background:#0f766e;color:#fff}
 @media screen and (min-width:701px){nav{position:sticky;top:0;align-self:flex-start;height:100vh;box-sizing:border-box;overflow-y:auto}}
-@media screen{.t{max-height:calc(100vh - 40px)}.t th{position:sticky;top:0;z-index:1}}
+@media screen{.t{max-height:calc(100vh - 40px)}.t th{position:sticky;top:0;z-index:1}
+@media screen{.c.t{padding-top:0}}
+@media screen and (min-width:1000px){p:has(>#bln)~#hasil .t{max-height:none;overflow:visible}}}
 @media screen{form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}form input,form select{height:38px;font-weight:400}form.c{padding:20px}form .g{gap:16px}form.c p{margin:18px 0 0}.c.t td,.c.t th{padding:8px 10px}.c.t td:empty::after{content:"-";color:#8aa39b}}
 #info-pasien:not(:empty){padding:10px 12px;border-radius:8px;margin-bottom:16px;font-weight:600;background:#eef5f3;color:#14453f}#info-pasien.tanya:not(:empty){background:#fff4d6;color:#6b4a00}#info-pasien.bahaya:not(:empty){background:#fde2e1;color:#8f1d18}
 #cari-pasien{width:100%;max-width:360px;height:38px;box-sizing:border-box;margin-bottom:10px}@media print{#cari-pasien{display:none}}
